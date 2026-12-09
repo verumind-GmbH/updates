@@ -1,13 +1,23 @@
 {
-  "version": "2.9.1",
-  "publishedAt": "2026-12-08",
+  "version": "2.9.2",
+  "publishedAt": "2026-12-09",
   "mindestInfraStand": 3,
-  "notes": "Version 2.9.1 behebt Fehler aus 2.9.0. Ihre Daten und Einstellungen bleiben erhalten.\n\n• Briefings: Mit dem KI-Modell Claude Sonnet 5.5 entstehen Briefings wieder. Unter 2.9.0 scheiterte jedes Briefing mit diesem Modell.\n• Beschaffung mit Lusha: Verworfene Treffer lassen sich wieder gesammelt übernehmen.\n• Ohne Apollo-Zugang erscheinen bei Guthaben und Reichweite keine Angaben zu Apollo mehr.\n• Das Einrichtungs- und das Support-Konto können sich selbst Leads zuweisen, etwa für eine Vorführung.\n\nFÜR ADMINISTRATOREN\n\n• Keine Datenbank-Migration. Der Rückweg auf 2.9.0 braucht keinen Befehl.\n• Nach dem Widerruf des Support-Zugangs sind Leads des Support-Kontos niemandem zugewiesen. Weisen Sie sie vorher neu zu.",
+  "notes": "Version 2.9.2 verbessert erzeugte E-Mails und Briefings. Ihre Daten und Einstellungen bleiben erhalten.\n\n• Kein fester Termin: E-Mails, LinkedIn-Nachrichten und Briefings schlagen keinen Tag, kein Datum und keine Uhrzeit vor. Am Schluss steht eine offene Frage, wann es dem Empfänger passt.\n• Anruf: Der Leitfaden für den Entscheider beginnt mit der Begrüßung und endet mit der Terminfrage, auch in bestehenden Briefings.\n• Ist ein Ansprechpartner laut Briefing im Ruhestand oder nicht mehr im Unternehmen, steht ein Hinweis im Briefing und beim Anruf. Für ihn entstehen keine E-Mail und kein Leitfaden.\n• Anrede: Mehrteilige Nachnamen stehen vollständig in der Anrede. Ist das Geschlecht unbekannt, sprechen E-Mail und Leitfaden mit Vor- und Nachnamen an.\n• Erzeugte Texte enthalten keine internen Kennungen und keine abgebrochenen Sätze. Eine Gesprächsdauer nennen sie nur, wenn sie im Unternehmensprofil eingestellt ist.\n\nFÜR ADMINISTRATOREN\n\n• Keine Datenbank-Migration. Der Rückweg auf 2.9.1 und 2.9.0 braucht keinen Befehl.",
   "rollbackVersions": [
+    {
+      "version": "2.9.1",
+      "publishedAt": "2026-12-08",
+      "label": "Von 2.9.2 aus ist der Rückweg auf 2.9.1 ohne weiteren Befehl möglich. In einer Probe geprüft: Update in 58 s, Rückweg in 21 s.",
+      "abbilder": {
+        "backend": "sha256:51cdedf97cfa0743dadab35a5b3a2a416523f29025a9d01b0c98fc19c3e2b1f0",
+        "frontend": "sha256:191879a89cec280d81dc4621602caed1f80744953033645891d63c2f3b97c008",
+        "updater": "sha256:f041f0d831aeaf749bbab52e7eef55b9a348d82e50e4cfc3f6583a36896e5333"
+      }
+    },
     {
       "version": "2.9.0",
       "publishedAt": "2026-12-08",
-      "label": "Von 2.9.1 aus ist der Rückweg auf 2.9.0 ohne weiteren Befehl möglich. In einer Probe geprüft: Update in 53 s, Rückweg in 23 s.",
+      "label": "Von 2.9.2 aus ist der Rückweg auf 2.9.0 ohne weiteren Befehl möglich.",
       "abbilder": {
         "backend": "sha256:0619f473021ba81937b8d718f0bb8aa00f06dc3dc8de4e9136688c4b23a80e00",
         "frontend": "sha256:a1243df7ab74a0279944daf781b3629f405d645b3adf9063f42958960dc8eebd",
@@ -17,7 +27,7 @@
     {
       "version": "2.8.0",
       "publishedAt": "2026-11-27",
-      "label": "Von 2.9.1 aus ist der Rückweg auf 2.8.0 möglich. Führen Sie vorher im Installationsordner des Servers nacheinander drei Befehle aus. Sonst lassen sich unter 2.8.0 die Einstellungen der Leadgenerierung nicht speichern, und Benutzer „nicht aktiv“ könnten sich wieder anmelden: docker compose -f docker-compose.prod.yml exec -T postgres psql -U verumind -d verumind_hub -c \"UPDATE users SET konto_gesperrt_am = now() WHERE konto_status <> 'aktiv' AND konto_gesperrt_am IS NULL;\" und docker compose -f docker-compose.prod.yml exec -T postgres psql -U verumind -d verumind_hub -c \"UPDATE module_settings SET settings = (settings - 'telefonakquise' - 'mailAnhaenge') #- '{antwortFolgen,crmStatus}' WHERE module_key = 'leadgen';\" und docker compose -f docker-compose.prod.yml exec -T postgres psql -U verumind -d verumind_hub -c \"UPDATE module_settings SET settings = jsonb_set(settings, '{kostenTools,tools}', (SELECT COALESCE(jsonb_agg(t.e ORDER BY t.i), '[]'::jsonb) FROM jsonb_array_elements(settings->'kostenTools'->'tools') WITH ORDINALITY AS t(e, i) WHERE t.e->>'schritt' NOT IN ('enrich_lusha', 'enrich_lusha_telefon', 'sourcing_lusha'))) WHERE module_key = 'leadgen' AND jsonb_typeof(settings->'kostenTools'->'tools') = 'array';\" Danach sind Benutzer „nicht aktiv“ gesperrt, auch nach einem erneuten Update. Die Einstellungen der Telefonakquise, das Limit für Anhänge, der Status je Antwort und die Kostensätze für Lusha sind gelöscht. Konten mit der Adresse …@programm.invalid sind Programme des KI-Assistenten. Bearbeiten Sie sie nicht. In einer Probe von 2.9.0 aus geprüft: Update in 54 s, Rückweg in 22 s.",
+      "label": "Von 2.9.2 aus ist der Rückweg auf 2.8.0 möglich. Führen Sie vorher im Installationsordner des Servers nacheinander drei Befehle aus. Sonst lassen sich unter 2.8.0 die Einstellungen der Leadgenerierung nicht speichern, und Benutzer „nicht aktiv“ könnten sich wieder anmelden: docker compose -f docker-compose.prod.yml exec -T postgres psql -U verumind -d verumind_hub -c \"UPDATE users SET konto_gesperrt_am = now() WHERE konto_status <> 'aktiv' AND konto_gesperrt_am IS NULL;\" und docker compose -f docker-compose.prod.yml exec -T postgres psql -U verumind -d verumind_hub -c \"UPDATE module_settings SET settings = (settings - 'telefonakquise' - 'mailAnhaenge') #- '{antwortFolgen,crmStatus}' WHERE module_key = 'leadgen';\" und docker compose -f docker-compose.prod.yml exec -T postgres psql -U verumind -d verumind_hub -c \"UPDATE module_settings SET settings = jsonb_set(settings, '{kostenTools,tools}', (SELECT COALESCE(jsonb_agg(t.e ORDER BY t.i), '[]'::jsonb) FROM jsonb_array_elements(settings->'kostenTools'->'tools') WITH ORDINALITY AS t(e, i) WHERE t.e->>'schritt' NOT IN ('enrich_lusha', 'enrich_lusha_telefon', 'sourcing_lusha'))) WHERE module_key = 'leadgen' AND jsonb_typeof(settings->'kostenTools'->'tools') = 'array';\" Danach sind Benutzer „nicht aktiv“ gesperrt, auch nach einem erneuten Update. Die Einstellungen der Telefonakquise, das Limit für Anhänge, der Status je Antwort und die Kostensätze für Lusha sind gelöscht. Konten mit der Adresse …@programm.invalid sind Programme des KI-Assistenten. Bearbeiten Sie sie nicht. In einer Probe von 2.9.0 aus geprüft: Update in 54 s, Rückweg in 22 s.",
       "abbilder": {
         "backend": "sha256:df96491686bd35a93697b150498800bd60bcc8d2c22a69a1179834ec6abbde3b",
         "frontend": "sha256:e35dcc6f02960d989aa47956be984ac3c3a6bcd94e0d23acd472ab1b906f37a6",
@@ -26,8 +36,8 @@
     }
   ],
   "abbilder": {
-    "backend": "sha256:51cdedf97cfa0743dadab35a5b3a2a416523f29025a9d01b0c98fc19c3e2b1f0",
-    "frontend": "sha256:191879a89cec280d81dc4621602caed1f80744953033645891d63c2f3b97c008",
-    "updater": "sha256:f041f0d831aeaf749bbab52e7eef55b9a348d82e50e4cfc3f6583a36896e5333"
+    "backend": "sha256:b3a95ca909e92b9c450af5ef80fa09c855b0ea3bb7fc1c7083320ae8a19708e0",
+    "frontend": "sha256:2e10bd991b476d661de94f7988393be5abe7898bc2d94b1c4fda7b4999398c10",
+    "updater": "sha256:876c04fbe5d68ba944d48eb23a81675b79e356d14319691ff08e952d08abdcfa"
   }
 }
